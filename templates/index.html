@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Churn Prediction</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a;
+  --surface:#111726;
+  --surface-2:#182036;
+  --border:#26314a;
+  --text:#e7ecf5;
+  --text-muted:#8a94ac;
+  --accent:#00e5c7;
+  --accent-dim:#00e5c733;
+  --accent-2:#7c6fff;
+  --danger:#ff4d6d;
+  --success:#34d399;
+  --radius:14px;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 1200px 600px at 50% -10%, #10203a 0%, transparent 60%),
+    var(--bg);
+  color:var(--text);
+  font-family:'Inter',sans-serif;
+  min-height:100vh;
+}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;
+  padding:64px 20px 48px;
+  text-align:center;
+  overflow:hidden;
+  border-bottom:1px solid var(--border);
+}
+.hero::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size:42px 42px;
+  mask-image:radial-gradient(ellipse 700px 300px at 50% 0%, black, transparent);
+  opacity:.35;
+  pointer-events:none;
+}
+.eyebrow{
+  position:relative;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  letter-spacing:.18em;
+  text-transform:uppercase;
+  color:var(--accent);
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:18px;
+}
+.eyebrow .dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--accent);
+  box-shadow:0 0 0 4px var(--accent-dim);
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:1;}
+  50%{opacity:.35;}
+}
+.hero h1{
+  position:relative;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(30px,5vw,50px);
+  font-weight:700;
+  margin:0 0 12px;
+  letter-spacing:-.02em;
+}
+.hero p{
+  position:relative;
+  font-size:16px;
+  color:var(--text-muted);
+  max-width:520px;
+  margin:0 auto;
+}
+.hero .stack{
+  font-family:'JetBrains Mono',monospace;
+  color:var(--accent-2);
+}
+
+/* signal bars, echoes telecom subject matter */
+.signal{
+  position:relative;
+  display:flex;
+  align-items:flex-end;
+  gap:5px;
+  justify-content:center;
+  margin:26px 0 4px;
+  height:34px;
+}
+.signal span{
+  width:7px;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:2px;
+  animation:signalRise 1.8s ease-in-out infinite;
+}
+.signal span:nth-child(1){height:35%;animation-delay:.0s;}
+.signal span:nth-child(2){height:55%;animation-delay:.15s;}
+.signal span:nth-child(3){height:75%;animation-delay:.3s;}
+.signal span:nth-child(4){height:100%;animation-delay:.45s;background:linear-gradient(var(--accent),var(--accent-2));border-color:transparent;}
+.signal span:nth-child(5){height:65%;animation-delay:.6s;}
+@keyframes signalRise{
+  0%,100%{opacity:.4;transform:scaleY(.85);}
+  50%{opacity:1;transform:scaleY(1);}
+}
+@media (prefers-reduced-motion:reduce){
+  .eyebrow .dot, .signal span{animation:none;}
+}
+
+/* ---------- LAYOUT ---------- */
+.container{
+  max-width:900px;
+  margin:0 auto;
+  padding:48px 20px 80px;
+}
+
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:36px;
+  box-shadow:0 20px 50px rgba(0,0,0,.35);
+}
+
+/* module = one of the 3 real data-collection stages, connected by a trace line */
+.module{
+  position:relative;
+  padding-left:44px;
+  margin-bottom:38px;
+}
+.module::before{ /* the vertical trace */
+  content:"";
+  position:absolute;
+  left:15px;
+  top:34px;
+  bottom:-38px;
+  width:1px;
+  background:linear-gradient(var(--border), transparent);
+}
+.module:last-of-type::before{ display:none; }
+
+.module-index{
+  position:absolute;
+  left:0;
+  top:0;
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;
+  color:var(--accent);
+}
+
+.section-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:19px;
+  font-weight:600;
+  margin:0 0 20px;
+}
+.section-sub{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11.5px;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--text-muted);
+  margin-bottom:20px;
+}
+
+.row{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:16px;
+}
+@media (max-width:640px){
+  .row{grid-template-columns:1fr;}
+  .card{padding:24px;}
+}
+
+.field label{
+  display:block;
+  font-size:12.5px;
+  color:var(--text-muted);
+  margin-bottom:6px;
+  font-weight:500;
+}
+.field label .req{
+  color:var(--accent-2);
+  margin-left:2px;
+}
+.field select,
+.field input{
+  width:100%;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:11px 12px;
+  border-radius:8px;
+  font-size:14.5px;
+  font-family:'Inter',sans-serif;
+  transition:border-color .15s, box-shadow .15s;
+  appearance:none;
+}
+.field select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238a94ac' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 12px center;
+  padding-right:34px;
+}
+.field select:focus,
+.field input:focus{
+  outline:none;
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px var(--accent-dim);
+}
+
+/* ---------- VALIDATION ---------- */
+.field-error{
+  display:none;
+  align-items:center;
+  gap:5px;
+  font-size:12px;
+  color:var(--danger);
+  margin-top:6px;
+  font-family:'JetBrains Mono',monospace;
+}
+.field.has-error select,
+.field.has-error input{
+  border-color:var(--danger);
+  box-shadow:0 0 0 3px #ff4d6d22;
+  animation:shake .32s ease;
+}
+.field.has-error .field-error{ display:flex; }
+@keyframes shake{
+  0%,100%{ transform:translateX(0); }
+  25%{ transform:translateX(-4px); }
+  75%{ transform:translateX(4px); }
+}
+@media (prefers-reduced-motion:reduce){
+  .field.has-error select, .field.has-error input{ animation:none; }
+}
+
+.form-alert{
+  display:none;
+  align-items:center;
+  gap:10px;
+  background:#ff4d6d14;
+  border:1px solid #ff4d6d55;
+  color:var(--danger);
+  padding:13px 16px;
+  border-radius:10px;
+  font-size:13.5px;
+  margin-bottom:22px;
+}
+.form-alert.show{ display:flex; }
+
+/* ---------- SUBMIT ---------- */
+.btn-scan{
+  width:100%;
+  margin-top:8px;
+  padding:15px;
+  border:none;
+  border-radius:10px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  color:#08101f;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:16px;
+  letter-spacing:.01em;
+  cursor:pointer;
+  transition:transform .15s, box-shadow .15s;
+}
+.btn-scan:hover{
+  transform:translateY(-1px);
+  box-shadow:0 10px 26px var(--accent-dim);
+}
+.btn-scan:active{ transform:translateY(0); }
+
+/* ---------- RESULT / DIAGNOSTIC READOUT ---------- */
+.result{
+  margin-top:36px;
+  padding:28px;
+  border-radius:var(--radius);
+  border:1px solid var(--border);
+  background:var(--surface-2);
+  display:flex;
+  align-items:center;
+  gap:24px;
+}
+.result.is-churn{ border-color:#ff4d6d55; }
+.result.is-retain{ border-color:#34d39955; }
+
+.gauge{
+  flex:none;
+  width:88px;
+  height:88px;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  color:var(--text-muted);
+}
+.gauge.churn{ background:conic-gradient(var(--danger) 0% 82%, var(--surface) 82% 100%); }
+.gauge.retain{ background:conic-gradient(var(--success) 0% 18%, var(--surface) 18% 100%); }
+.gauge-inner{
+  width:64px;height:64px;border-radius:50%;
+  background:var(--surface-2);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:600;
+  color:var(--text);
+}
+
+.result-copy h3{
+  font-family:'Space Grotesk',sans-serif;
+  margin:0 0 6px;
+  font-size:19px;
+}
+.result.is-churn h3{ color:var(--danger); }
+.result.is-retain h3{ color:var(--success); }
+.result-copy p{
+  margin:0;
+  color:var(--text-muted);
+  font-size:14px;
+  line-height:1.5;
+}
+
+footer{
+  text-align:center;
+  padding:28px 20px 40px;
+  color:var(--text-muted);
+  font-size:13px;
+}
+footer .stack{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  margin-top:4px;
+  color:#5c6784;
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <span class="eyebrow"><span class="dot"></span>Churn Diagnostics</span>
+  <h1>Customer Churn Prediction</h1>
+  <div class="signal">
+    <span></span><span></span><span></span><span></span><span></span>
+  </div>
+  <p>A machine learning model that predicts whether a telecom customer is likely to churn or stay, based on their profile, services, and billing details.</p>
+</div>
+
+<div class="container">
+  <div class="card">
+    <form action="/predict" method="POST" id="churnForm" novalidate>
+
+      <div class="form-alert" id="formAlert">⚠ Please fix the highlighted fields before running the prediction.</div>
+
+      <div class="module">
+        <div class="module-index">01</div>
+        <div class="section-title">Customer Profile</div>
+        <div class="row">
+          <div class="field" data-field="gender">
+            <label>Gender<span class="req">*</span></label>
+            <select class="form-select" name="gender" id="gender" required>
+              <option value="Female">Female</option>
+              <option value="Male">Male</option>
+            </select>
+            <span class="field-error">Select exactly one of Female or Male.</span>
+          </div>
+          <div class="field" data-field="SeniorCitizen">
+            <label>Senior Citizen<span class="req">*</span></label>
+            <select class="form-select" name="SeniorCitizen" id="SeniorCitizen" required>
+              <option value="0">No</option>
+              <option value="1">Yes</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="Partner">
+            <label>Partner<span class="req">*</span></label>
+            <select class="form-select" name="Partner" id="Partner" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="Dependents">
+            <label>Dependents<span class="req">*</span></label>
+            <select class="form-select" name="Dependents" id="Dependents" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="tenure">
+            <label>Tenure (months)<span class="req">*</span></label>
+            <input type="number" class="form-control" name="tenure" id="tenure" min="0" max="100" step="1" required>
+            <span class="field-error">Enter a whole number of months, 0 or greater.</span>
+          </div>
+          <div class="field" data-field="PhoneService">
+            <label>Phone Service<span class="req">*</span></label>
+            <select class="form-select" name="PhoneService" id="PhoneService" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-index">02</div>
+        <div class="section-title">Internet &amp; Services</div>
+        <div class="row">
+          <div class="field" data-field="InternetService">
+            <label>Internet Service<span class="req">*</span></label>
+            <select class="form-select" name="InternetService" id="InternetService" required>
+              <option value="DSL">DSL</option>
+              <option value="Fiber optic">Fiber optic</option>
+              <option value="No">No</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="MultipleLines">
+            <label>Multiple Lines<span class="req">*</span></label>
+            <select class="form-select" name="MultipleLines" id="MultipleLines" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="No phone service">No phone service</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="OnlineSecurity">
+            <label>Online Security<span class="req">*</span></label>
+            <select class="form-select" name="OnlineSecurity" id="OnlineSecurity" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="No internet service">No internet service</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="OnlineBackup">
+            <label>Online Backup<span class="req">*</span></label>
+            <select class="form-select" name="OnlineBackup" id="OnlineBackup" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="No internet service">No internet service</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="DeviceProtection">
+            <label>Device Protection<span class="req">*</span></label>
+            <select class="form-select" name="DeviceProtection" id="DeviceProtection" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="No internet service">No internet service</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="TechSupport">
+            <label>Tech Support<span class="req">*</span></label>
+            <select class="form-select" name="TechSupport" id="TechSupport" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="No internet service">No internet service</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="StreamingTV">
+            <label>Streaming TV<span class="req">*</span></label>
+            <select class="form-select" name="StreamingTV" id="StreamingTV" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="No internet service">No internet service</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="StreamingMovies">
+            <label>Streaming Movies<span class="req">*</span></label>
+            <select class="form-select" name="StreamingMovies" id="StreamingMovies" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+              <option value="No internet service">No internet service</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="module">
+        <div class="module-index">03</div>
+        <div class="section-title">Billing</div>
+        <div class="row">
+          <div class="field" data-field="Contract">
+            <label>Contract<span class="req">*</span></label>
+            <select class="form-select" name="Contract" id="Contract" required>
+              <option value="Month-to-month">Month-to-month</option>
+              <option value="One year">One year</option>
+              <option value="Two year">Two year</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="PaperlessBilling">
+            <label>Paperless Billing<span class="req">*</span></label>
+            <select class="form-select" name="PaperlessBilling" id="PaperlessBilling" required>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="PaymentMethod">
+            <label>Payment Method<span class="req">*</span></label>
+            <select class="form-select" name="PaymentMethod" id="PaymentMethod" required>
+              <option value="Electronic check">Electronic check</option>
+              <option value="Mailed check">Mailed check</option>
+              <option value="Bank transfer (automatic)">Bank transfer (automatic)</option>
+              <option value="Credit card (automatic)">Credit card (automatic)</option>
+            </select>
+            <span class="field-error">Please select an option.</span>
+          </div>
+          <div class="field" data-field="MonthlyCharges">
+            <label>Monthly Charges ($)<span class="req">*</span></label>
+            <input type="number" step="0.01" class="form-control" name="MonthlyCharges" id="MonthlyCharges" min="0" required>
+            <span class="field-error">Enter an amount of 0 or greater.</span>
+          </div>
+          <div class="field" data-field="TotalCharges">
+            <label>Total Charges ($)<span class="req">*</span></label>
+            <input type="number" step="0.01" class="form-control" name="TotalCharges" id="TotalCharges" min="0" required>
+            <span class="field-error">Enter an amount of 0 or greater, and no less than Monthly Charges times Tenure would suggest.</span>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-scan" type="submit">Run Prediction</button>
+    </form>
+
+    <script>
+    (function(){
+      var form = document.getElementById('churnForm');
+      var alertBox = document.getElementById('formAlert');
+      var GENDERS = ['Female', 'Male'];
+
+      function setError(fieldEl, hasError){
+        fieldEl.classList.toggle('has-error', hasError);
+      }
+
+      function validateField(fieldEl){
+        var control = fieldEl.querySelector('select, input');
+        var value = control.value.trim();
+        var ok = true;
+
+        if (control.tagName === 'SELECT'){
+          ok = value.length > 0;
+        }
+
+        if (control.id === 'gender'){
+          // explicit guard: gender must be one of exactly two text values, never numeric
+          ok = GENDERS.indexOf(value) !== -1 && !/^[0-9.\-]+$/.test(value);
+        }
+
+        if (control.type === 'number'){
+          var num = parseFloat(value);
+          ok = value.length > 0 && !isNaN(num) && num >= 0;
+          if (control.id === 'tenure'){
+            ok = ok && Number.isInteger(num);
+          }
+        }
+
+        setError(fieldEl, !ok);
+        return ok;
+      }
+
+      form.addEventListener('submit', function(e){
+        var fields = form.querySelectorAll('.field[data-field]');
+        var allValid = true;
+        fields.forEach(function(fieldEl){
+          if (!validateField(fieldEl)) allValid = false;
+        });
+
+        if (!allValid){
+          e.preventDefault();
+          alertBox.classList.add('show');
+          var firstError = form.querySelector('.field.has-error select, .field.has-error input');
+          if (firstError) firstError.focus();
+        } else {
+          alertBox.classList.remove('show');
+        }
+      });
+
+      form.querySelectorAll('.field[data-field] select, .field[data-field] input').forEach(function(control){
+        control.addEventListener('change', function(){
+          validateField(control.closest('.field'));
+        });
+      });
+    })();
+    </script>
+
+    {% if prediction is defined %}
+    <div class="result {% if prediction == 1 %}is-churn{% else %}is-retain{% endif %}">
+      {% if prediction == 1 %}
+      <div class="gauge churn"><div class="gauge-inner">High</div></div>
+      <div class="result-copy">
+        <h3>⚠ Likely to Churn</h3>
+        <p>Recommendation: offer a targeted discount, loyalty reward, or proactive support outreach before the next billing cycle.</p>
+      </div>
+      {% else %}
+      <div class="gauge retain"><div class="gauge-inner">Low</div></div>
+      <div class="result-copy">
+        <h3>✅ Likely to Stay</h3>
+        <p>Recommendation: maintain the current experience with regular check-ins and standard engagement touchpoints.</p>
+      </div>
+      {% endif %}
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<footer>
+  Customer Churn Prediction System
+  <div class="stack">Scikit-Learn · Feature-engine · Flask · Custom UI</div>
+</footer>
+
+</body>
+</html>
